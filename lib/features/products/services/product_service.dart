@@ -1,11 +1,19 @@
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/product.dart';
 
-// مؤقت: بيانات تجريبية بنفس شكل جدول products.
-// نبدلها بـ Supabase بعدين.
+// Mock data now, Supabase later.
+// Run with --dart-define=USE_MOCK=false to use Supabase.
 class ProductService {
+  static const bool useMock =
+      bool.fromEnvironment('USE_MOCK', defaultValue: true);
+
   Future<List<Product>> fetchProducts() async {
-    await Future.delayed(const Duration(milliseconds: 500));
-    return _mockRows.map(Product.fromJson).toList();
+    if (useMock) {
+      await Future.delayed(const Duration(milliseconds: 500));
+      return _mockRows.map(Product.fromJson).toList();
+    }
+    final rows = await Supabase.instance.client.from('products').select();
+    return rows.map(Product.fromJson).toList();
   }
 }
 
