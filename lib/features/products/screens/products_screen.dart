@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/product.dart';
-import '../models/customized_product.dart';
+import 'package:coffee_corner_app/shared/models/cart_item.dart';
 import '../services/product_service.dart';
 import 'product_details_screen.dart';
 
@@ -17,9 +17,9 @@ class ProductsScreen extends StatelessWidget {
           if (snap.connectionState != ConnectionState.done) {
             return const Center(child: CircularProgressIndicator());
           }
-          if (snap.hasError) {
-            return const Center(child: Text('Something went wrong'));
-          }
+         if (snap.hasError) {
+  return Center(child: Text('Error: ${snap.error}'));
+}
           final products = snap.data!;
           if (products.isEmpty) {
             return const Center(child: Text('No products'));
@@ -35,7 +35,7 @@ class ProductsScreen extends StatelessWidget {
                 trailing:
                     p.isAvailable ? null : const Text('Unavailable'),
                 onTap: () async {
-                  final result = await Navigator.push<CustomizedProduct>(
+                  final result = await Navigator.push<CartItem>(
                     context,
                     MaterialPageRoute(
                       builder: (_) => ProductDetailsScreen(product: p),
@@ -44,7 +44,7 @@ class ProductsScreen extends StatelessWidget {
                   if (result != null && context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: Text(
-                          '${result.product.name}: ${result.finalUnitPrice} IQD'),
+                          '${result.productName}: ${result.unitPrice} IQD'),
                     ));
                   }
                 },

@@ -79,7 +79,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: ElevatedButton(
-            onPressed: () => Navigator.pop(context, _current),
+            onPressed: () => Navigator.pop(context, _current.toCartItem()),
             child: Text('Add to cart — ${_current.finalUnitPrice} IQD'),
           ),
         ),

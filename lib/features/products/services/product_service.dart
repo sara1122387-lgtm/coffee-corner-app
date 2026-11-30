@@ -1,7 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/product.dart';
 
-// Mock data now, Supabase later.
 // Run with --dart-define=USE_MOCK=false to use Supabase.
 class ProductService {
   static const bool useMock =
@@ -12,8 +12,16 @@ class ProductService {
       await Future.delayed(const Duration(milliseconds: 500));
       return _mockRows.map(Product.fromJson).toList();
     }
-    final rows = await Supabase.instance.client.from('products').select();
-    return rows.map(Product.fromJson).toList();
+    try {
+      final rows =
+          await Supabase.instance.client.from('products').select();
+      debugPrint('PRODUCTS ROWS: $rows');
+      return rows.map(Product.fromJson).toList();
+    } catch (e, st) {
+      debugPrint('PRODUCTS ERROR: $e');
+      debugPrint('$st');
+      rethrow;
+    }
   }
 }
 
