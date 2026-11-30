@@ -56,8 +56,7 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           const Text('Sugar'),
           Wrap(spacing: 8, children: [
             for (final level in SugarLevel.values)
-              ChoiceChip(
-                label:Text(CustomizedProduct(product: p,sugar:s,add0ns:const[]).sugarLabel),
+              ChoiceChip(label: Text(CustomizedProduct(product: p, sugar: level, addOns: const []).sugarLabel),
                 selected: _sugar == level,
                 onSelected: (_) => setState(() => _sugar = level),
               ),
