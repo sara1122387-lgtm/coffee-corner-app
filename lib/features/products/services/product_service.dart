@@ -2,10 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/product.dart';
 
-// Run with --dart-define=USE_MOCK=false to use Supabase.
+// Uses Supabase by default. Run with --dart-define=USE_MOCK=true for mock data.
 class ProductService {
   static const bool useMock =
-      bool.fromEnvironment('USE_MOCK', defaultValue: true);
+      bool.fromEnvironment('USE_MOCK', defaultValue: false);
 
   Future<List<Product>> fetchProducts() async {
     if (useMock) {
