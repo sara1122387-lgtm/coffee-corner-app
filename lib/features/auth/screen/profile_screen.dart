@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import '../services/auth_serivce.dart';
-import 'login_screen.dart'; 
 
+import '../services/auth_serivce.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -14,11 +13,12 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final _supabase = Supabase.instance.client;
   final _authService = AuthService();
-  
+
   bool _isLoading = true;
   String _name = '';
   String _city = '';
-  final _email = Supabase.instance.client.auth.currentUser?.email ?? 'No email found';
+  final _email =
+      Supabase.instance.client.auth.currentUser?.email ?? 'No email found';
 
   @override
   void initState() {
@@ -31,11 +31,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       final user = _supabase.auth.currentUser;
       if (user != null) {
-        final data = await _supabase.from('profiles').select().eq('id', user.id).maybeSingle();
-        
-        if (data != null) {
+        final data = await _supabase
+            .from('profiles')
+            .select()
+            .eq('id', user.id)
+            .maybeSingle();
+
+        if (data != null && mounted) {
           setState(() {
-            _name = data['name'] ?? '';
+            _name = data['display_name'] ?? '';
             _city = data['city'] ?? '';
           });
         }
@@ -55,11 +59,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     try {
       final user = _supabase.auth.currentUser;
       if (user != null) {
-        await _supabase.from('profiles').update({
-          'name': _name,
-          'city': _city,
-        }).eq('id', user.id);
-        
+        await _supabase
+            .from('profiles')
+            .update({'display_name': _name, 'city': _city})
+            .eq('id', user.id);
+
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Profile updated successfully! 🎉')),
@@ -68,9 +72,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Update error: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Update error: $e')));
       }
     } finally {
       if (mounted) {
@@ -81,13 +84,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   // 3. Logout
   Future<void> _handleLogout() async {
-    await _authService.signOut();
-    if (mounted) {
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (context) => const LoginScreen()),
-        (route) => false, 
-      );
+    try {
+      await _authService.signOut();
+
+      if (mounted) {
+        Navigator.of(context).popUntil((route) => route.isFirst);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Logout error: $e')));
+      }
     }
   }
 
@@ -105,19 +112,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
             icon: const Icon(Icons.logout, color: Colors.red),
             onPressed: _handleLogout,
             tooltip: 'Logout',
-          )
+          ),
         ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: Column(
           children: [
-            const CircleAvatar(
-              radius: 40,
-              child: Icon(Icons.person, size: 40),
-            ),
+            const CircleAvatar(radius: 40, child: Icon(Icons.person, size: 40)),
             const SizedBox(height: 10),
-            Text(_email, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+            Text(
+              _email,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
             const SizedBox(height: 30),
             TextFormField(
               initialValue: _name,
@@ -139,7 +146,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 24),
             ElevatedButton(
               onPressed: _updateProfile,
-              style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
+              style: ElevatedButton.styleFrom(
+                minimumSize: const Size(double.infinity, 50),
+              ),
               child: const Text('Save Changes'),
             ),
           ],

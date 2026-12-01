@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../services/auth_serivce.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -23,15 +24,16 @@ class _SignupScreenState extends State<SignupScreen> {
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Account created successfully! Please login.')),
+          const SnackBar(
+            content: Text('Account created successfully! Please login.'),
+          ),
         );
         Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Signup error: $e')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Signup error: $e')));
       }
     } finally {
       if (mounted) {
@@ -75,7 +77,9 @@ class _SignupScreenState extends State<SignupScreen> {
                 ? const CircularProgressIndicator()
                 : ElevatedButton(
                     onPressed: _handleSignUp,
-                    style: ElevatedButton.styleFrom(minimumSize: const Size(double.infinity, 50)),
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 50),
+                    ),
                     child: const Text('Sign Up'),
                   ),
           ],

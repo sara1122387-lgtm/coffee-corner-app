@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../services/auth_serivce.dart'; 
-import 'profile_screen.dart';
+
+import '../services/auth_serivce.dart';
 import 'signup_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -13,9 +13,9 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _authService = AuthService(); 
-  
-  bool _isLoading = false; 
+  final _authService = AuthService();
+
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -26,7 +26,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _handleLogin() async {
     setState(() {
-      _isLoading = true; 
+      _isLoading = true;
     });
 
     try {
@@ -34,23 +34,17 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text.trim(),
       );
-      
-if (mounted) {
-  Navigator.pushReplacement(
-    context,
-    MaterialPageRoute(builder: (context) => const ProfileScreen()),
-    );
-  }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('mistake: ${e.toString()}')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Login error: $e')));
       }
     } finally {
-      setState(() {
-        _isLoading = false; 
-      });
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -76,20 +70,23 @@ if (mounted) {
             ),
             const SizedBox(height: 24),
             _isLoading
-                ? const CircularProgressIndicator() 
+                ? const CircularProgressIndicator()
                 : ElevatedButton(
                     onPressed: _handleLogin,
                     child: const Text('Entrance'),
                   ),
 
-          const SizedBox(height: 16), 
-          TextButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                 MaterialPageRoute(builder: (context) => const SignupScreen()),);
-                 },
-                 child: const Text("Don't have an account? Sign Up"),),],
+            const SizedBox(height: 16),
+            TextButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const SignupScreen()),
+                );
+              },
+              child: const Text("Don't have an account? Sign Up"),
+            ),
+          ],
         ),
       ),
     );

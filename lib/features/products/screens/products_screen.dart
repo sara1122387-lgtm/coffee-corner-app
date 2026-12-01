@@ -11,8 +11,13 @@ import '../../cart/screens/cart_screen.dart';
 
 class ProductsScreen extends StatelessWidget {
   final CartManager cartManager;
+  final VoidCallback? onProfilePressed;
 
-  const ProductsScreen({super.key, required this.cartManager});
+  const ProductsScreen({
+    super.key,
+    required this.cartManager,
+    this.onProfilePressed,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -20,6 +25,12 @@ class ProductsScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text('Products'),
         actions: [
+          if (onProfilePressed != null)
+            IconButton(
+              icon: const Icon(Icons.person_outline),
+              tooltip: 'My Profile',
+              onPressed: onProfilePressed,
+            ),
           IconButton(
             icon: const Icon(Icons.shopping_cart_outlined),
             tooltip: 'My Cart',
