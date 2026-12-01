@@ -7,6 +7,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'core/config/supabase_config.dart';
 
+import'features/auth/screen/login_screen.dart';
+import'features/auth/screen/profile_screen.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -27,7 +30,9 @@ class CoffeeCornerApp extends StatelessWidget {
       title: 'Coffee Corner',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: const HomeScreen(),
+      home: Supabase.instance.client.auth.currentSession != null
+    ? const ProfileScreen() 
+    : const LoginScreen(), 
     );
   }
 }
@@ -71,6 +76,13 @@ class HomeScreen extends StatelessWidget {
                 style: Theme.of(context).textTheme.bodyLarge
                     ?.copyWith(color: AppColors.textSecondary),
               ),
+              const SizedBox(height: 24),
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const LoginScreen()),);},
+                    child: const Text('Go to sign in'),),
             ],
           ),
         ),
