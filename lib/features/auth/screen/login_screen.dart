@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/auth_serivce.dart'; 
 import 'profile_screen.dart';
+import 'signup_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -80,7 +81,15 @@ if (mounted) {
                     onPressed: _handleLogin,
                     child: const Text('Entrance'),
                   ),
-          ],
+
+          const SizedBox(height: 16), 
+          TextButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                 MaterialPageRoute(builder: (context) => const SignupScreen()),);
+                 },
+                 child: const Text("Don't have an account? Sign Up"),),],
         ),
       ),
     );
