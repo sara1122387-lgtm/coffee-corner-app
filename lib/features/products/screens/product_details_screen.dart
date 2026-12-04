@@ -40,20 +40,24 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
         children: [
           Text('${p.price} IQD',
               style: Theme.of(context).textTheme.titleLarge),
+              if (p.description != null && p.description!.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(p.description!),
+        ],
           if (p.sizes.isNotEmpty) ...[
             const SizedBox(height: 16),
-            const Text('Size'),
+           Text('Size', style: Theme.of(context).textTheme.titleMedium),
             Wrap(spacing: 8, children: [
               for (final s in p.sizes)
                 ChoiceChip(
-                  label: Text('${s.name} (+${s.priceDelta})'),
+                  label: Text(s.priceDelta > 0 ? '${s.name} (+${s.priceDelta} IQD)' : s.name),
                   selected: _size == s,
                   onSelected: (_) => setState(() => _size = s),
                 ),
             ]),
           ],
           const SizedBox(height: 16),
-          const Text('Sugar'),
+          Text('Sugar', style: Theme.of(context).textTheme.titleMedium),
           Wrap(spacing: 8, children: [
             for (final level in SugarLevel.values)
               ChoiceChip(label: Text(CustomizedProduct(product: p, sugar: level, addOns: const []).sugarLabel),
@@ -63,10 +67,10 @@ class _ProductDetailsScreenState extends State<ProductDetailsScreen> {
           ]),
           if (p.addOns.isNotEmpty) ...[
             const SizedBox(height: 16),
-            const Text('Add-ons'),
+            Text('Add-ons', style: Theme.of(context).textTheme.titleMedium),
             for (final a in p.addOns)
               CheckboxListTile(
-                title: Text('${a.name} (+${a.price})'),
+                title: Text('${a.name} (+${a.price} IQD)'),
                 value: _addOns.contains(a),
                 onChanged: (v) => setState(
                     () => v == true ? _addOns.add(a) : _addOns.remove(a)),

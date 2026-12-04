@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/product.dart';
 
 import 'package:coffee_corner_app/shared/models/cart_item.dart';
+import 'package:coffee_corner_app/core/theme/app_colors.dart';
 
 import '../services/product_service.dart';
 import 'product_details_screen.dart';
@@ -62,29 +63,45 @@ class ProductsScreen extends StatelessWidget {
             itemCount: products.length,
             itemBuilder: (_, i) {
               final p = products[i];
-              return ListTile(
-                enabled: p.isAvailable,
-                title: Text(p.name),
-                subtitle: Text('${p.price} IQD'),
-                trailing: p.isAvailable ? null : const Text('Unavailable'),
-                onTap: () async {
-                  final result = await Navigator.push<CartItem>(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ProductDetailsScreen(product: p),
-                    ),
-                  );
-                  if (result != null && context.mounted) {
-                    cartManager.addItem(result);
+             return Card(
+  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+  child: ListTile(
+    enabled: p.isAvailable,
+    title: Text(p.name),
+    subtitle: Text(
+      '${p.price} IQD',
+      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+            color: p.isAvailable
+                ? AppColors.primary
+                : AppColors.textSecondary,
+            fontWeight: FontWeight.w600,
+          ),
+    ),
+    trailing: p.isAvailable
+        ? const Icon(Icons.chevron_right)
+        : const Text(
+            'Unavailable',
+            style: TextStyle(color: AppColors.error),
+          ),
+    onTap: () async {
+      final result = await Navigator.push<CartItem>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ProductDetailsScreen(product: p),
+        ),
+      );
+      if (result != null && context.mounted) {
+        cartManager.addItem(result);
 
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('${result.productName} added to cart'),
-                      ),
-                    );
-                  }
-                },
-              );
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${result.productName} added to cart'),
+          ),
+        );
+      }
+    },
+  ),
+);
             },
           );
         },
