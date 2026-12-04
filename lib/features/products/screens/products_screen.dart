@@ -282,7 +282,7 @@ class _ProductImage extends StatelessWidget {
                   if (progress == null) return child;
                   return _placeholder();
                 },
-                errorBuilder: (_, __, ___) => _placeholder(),
+                errorBuilder: (_, _, _) => _placeholder(),
               )
             : _placeholder(),
       ),
