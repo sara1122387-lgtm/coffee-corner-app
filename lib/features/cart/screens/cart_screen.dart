@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../shared/models/cart_item.dart';
+import '../../orders/screens/checkout_screen.dart';
+import '../../orders/services/order_service.dart';
+import '../../orders/screens/my_orders_screen.dart';
 import '../managers/cart_manager.dart';
 
 class CartScreen extends StatelessWidget {
@@ -11,7 +14,21 @@ class CartScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('My Cart')),
+      appBar: AppBar(
+        title: const Text('My Cart'),
+        actions: [
+          IconButton(
+            tooltip: 'My Orders',
+            icon: const Icon(Icons.receipt_long_outlined),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => MyOrdersScreen()),
+              );
+            },
+          ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: cartManager,
         builder: (context, child) {
@@ -156,6 +173,21 @@ class _CartSummary extends StatelessWidget {
           Text(
             'Total: ${cartManager.totalPrice} IQD',
             style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CheckoutScreen(
+                    cartManager: cartManager,
+                    createOrder: OrderService().createOrder,
+                  ),
+                ),
+              );
+            },
+            child: const Text('Proceed to Checkout'),
           ),
         ],
       ),
