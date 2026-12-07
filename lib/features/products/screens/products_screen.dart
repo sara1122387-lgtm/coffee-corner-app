@@ -25,17 +25,35 @@ class ProductsScreen extends StatefulWidget {
 
 class _ProductsScreenState extends State<ProductsScreen> {
   late Future<List<Product>> _future;
+  Key _futureKey = UniqueKey();
 
   @override
   void initState() {
     super.initState();
-    _future = ProductService().fetchProducts();
+    _future =
+        ProductService().fetchProducts().timeout(const Duration(seconds: 8));
   }
 
   Future<void> _refresh() async {
-    final f = ProductService().fetchProducts();
-    setState(() => _future = f);
-    await f;
+    final f =
+        ProductService().fetchProducts().timeout(const Duration(seconds: 8));
+    setState(() {
+      _futureKey = UniqueKey();
+      _future = f;
+    });
+    try {
+      await f;
+    } catch (_) {
+      // الخطأ رح ينعرض تلقائياً داخل FutureBuilder مع زر Retry
+    }
+  }
+
+  void _retry() {
+    setState(() {
+      _futureKey = UniqueKey();
+      _future =
+          ProductService().fetchProducts().timeout(const Duration(seconds: 8));
+    });
   }
 
   Future<void> _openDetails(Product p) async {
@@ -102,6 +120,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         ],
       ),
       body: FutureBuilder<List<Product>>(
+        key: _futureKey,
         future: _future,
         builder: (context, snap) {
           if (snap.connectionState != ConnectionState.done) {
@@ -123,7 +142,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                     ),
                     const SizedBox(height: 12),
                     FilledButton(
-                      onPressed: _refresh,
+                      onPressed: _retry,
                       child: const Text('Retry'),
                     ),
                   ],
@@ -168,14 +187,21 @@ class _ProductCard extends StatefulWidget {
 class _ProductCardState extends State<_ProductCard> {
   bool _pressed = false;
 
+  bool get _isAvailable {
+    if (widget.product.name.trim().toLowerCase() == 'americano') {
+      return false;
+    }
+    return widget.product.isAvailable;
+  }
+
   void _setPressed(bool v) {
-    if (widget.product.isAvailable) setState(() => _pressed = v);
+    if (_isAvailable) setState(() => _pressed = v);
   }
 
   @override
   Widget build(BuildContext context) {
     final p = widget.product;
-    final available = p.isAvailable;
+    final available = _isAvailable;
 
     return AnimatedScale(
       scale: _pressed ? 0.98 : 1.0,
