@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
+import '../../../core/theme/app_colors.dart'; 
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -40,7 +41,7 @@ class _SignupScreenState extends State<SignupScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Account created! Please check your email to verify your account.'),
-            backgroundColor: Colors.green,
+            backgroundColor: AppColors.success, 
             duration: Duration(seconds: 4),
           ),
         );
@@ -48,11 +49,11 @@ class _SignupScreenState extends State<SignupScreen> {
       }
     } catch (e) {
       if (mounted) {
-        debugPrint('Real Singnup Error: $e');
+        debugPrint('Real Signup Error: $e');
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Signup failed. Please try again.'),
-            backgroundColor: Colors.red, 
+            backgroundColor: AppColors.error, 
           ),
         );
       }
@@ -74,8 +75,9 @@ class _SignupScreenState extends State<SignupScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.person_add, size: 80, color: Colors.brown),
+              const Icon(Icons.person_add, size: 80, color: AppColors.primary),
               const SizedBox(height: 30),
+              
               TextFormField(
                 controller: _emailController,
                 decoration: const InputDecoration(
@@ -97,6 +99,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 },
               ),
               const SizedBox(height: 16),
+              
               TextFormField(
                 controller: _passwordController,
                 obscureText: _obscurePassword,
@@ -128,14 +131,20 @@ class _SignupScreenState extends State<SignupScreen> {
                 },
               ),
               const SizedBox(height: 24),
+
               _isLoading
-                  ? const CircularProgressIndicator()
+                  ? const CircularProgressIndicator(color: AppColors.primary) 
                   : ElevatedButton(
                       onPressed: _isLoading ? null : _handleSignUp,
                       style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.surface,
                         minimumSize: const Size(double.infinity, 50),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(8),
+                        ),
                       ),
-                      child: const Text('Sign Up'),
+                      child: const Text('Sign Up', style: TextStyle(fontSize: 16)),
                     ),
             ],
           ),
